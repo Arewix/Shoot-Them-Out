@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>GAme</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background:#000000;
+      font-family: sans-serif;
+      color: white;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #222;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+   #menu {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+
+  background: 
+    linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url("logo.png");
+
+  background-size: cover;
+  background-position: center;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  z-index: 10;
+}
+    
+    button {
+      padding: 10px 20px;
+      font-size: 20px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+    #upgradeMenu {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #222;
+      padding: 20px;
+      border: 2px solid white;
+      display: none;
+      z-index: 20;
+      max-width: 90vw;
+      max-height: 80vh;
+      overflow-y: auto;
+      color: white;
+    }
+    #upgradeMenu h2 {
+      margin-top: 0;
+    }
+    .weaponOption {
+      border: 1px solid white;
+      padding: 10px;
+      margin: 10px 0;
+      cursor: pointer;
+      background: #333;
+    }
+    .weaponOption:hover {
+      background: #555;
+    }
+    #ui {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 15;
+      user-select: none;
+    }
+    #healthBar {
+      width: 150px;
+      height: 20px;
+      background: black;
+      border: 1px solid white;
+      margin-bottom: 5px;
+      position: relative;
+    }
+    #healthFill {
+      background: limegreen;
+      height: 100%;
+      width: 100%;
+      transition: width 0.2s;
+    }
+    #xpBarContainer {
+      width: 150px;
+      height: 10px;
+      background: black;
+      border: 1px solid white;
+      margin-bottom: 10px;
+    }
+    #xpBar {
+      background: cyan;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+<div id="menu">
+  <button onclick="startGame()">Spustit hru</button>
+  <button onclick="showHowToPlay()">Návod</button>
+   <button onclick="showVersionPage()">Verze</button>
+  <div id="scoreDisplay" style="margin-top: 20px; font-size: 20px;"></div>
+</div>
+
+
+<style>
+  #toggleMusicBtn {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #282c34;
+    color: #61dafb;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 1000;
+  }
+</style>
+
+
+<div id="HowToPlay" style="display:none; position:absolute; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.9); color:white; padding: 20px; overflow-y:auto; z-index: 50;">
+  <h1>Jak hrát?</h1>
+  <p>1. Používej klávesy W, A, S, D pro pohyb.</p>
+  <p>2. Střely jdou za šipkou myši</p>
+  <p>3. Sbírej zbraně a zlepšuj je.</p>
+  <p>4. Vyhýbej se nepřátelům a překážkám.</p>
+  <p>5. Sbírej speciální předměty jako bandáže</p>
+  <p>6. Po zabití nepřátel z nich vypadnou xp body. Sbírej je a zvyšuj si úroveň.</p>
+
+  <button onclick="backToMenu()" style="margin-top: 20px; padding: 10px 20px;">Zpět do menu</button>
+</div>
+<div id="VersionPage" style="display:none; 
+     position:absolute; top:0; left:0; width:100vw; height:100vh; 
+     background: rgba(0,0,0,0.9); 
+     color: white; 
+     display: flex; 
+     justify-content: center; 
+     align-items: start; 
+     padding-top: 40px; 
+     z-index: 50;">
+  <div style="background: #444; padding: 20px 40px; border-radius: 10px; width: 400px; position: relative;">
+    <button onclick="backToMenuFromVersion()" 
+            style="position: absolute; top: 10px; right: 10px; background: #222; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px;">
+      Zpět do menu
+    </button>
+    <h1 style="margin-top: 0;">Verze hry</h1>
+    <p>Verze: 0.0.1</p>
+    <p>Datum vydání: 20. června 2025</p>
+    <p>Hlavní změny:</p>
+    <ul>
+      <li>Nové zbraně</li>
+      <li>Vylepšené UI</li>
+      <li>Opravy bugů a optimalizace výkonu</li>
+      <li>přidání složek návod a verze hry</li>
+      <li>možnost pozastavit hru</li>
+    </ul>
+  </div>
+</div>
+
+
+<button id="pauseButton" style="display: none; position: absolute; top: 10px; right: 10px; z-index: 15;" onclick="stopHra()">pause▐▐</button>
+
+
+
+<div id="pauseMenu" style="display:none; flex-direction: column; justify-content: center; align-items: center; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); color: white; z-index: 1000;">
+
+  <h1>Hra je pozastavena</h1>
+
+  <table id="menuTable" style="border-collapse: collapse; background: #222; width: 250px; text-align: center; margin-top: 20px; border-radius: 8px; overflow: hidden;">
+    <thead>
+      <tr><th style="background: #444; padding: 15px; font-size: 20px;">Menu</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="padding: 15px; border-top: 1px solid #555; cursor: pointer; font-size: 18px;" onclick="novaHra()">Nová hra</td></tr>
+      <tr><td style="padding: 15px; border-top: 1px solid #555; cursor: pointer; font-size: 18px;" onclick="dum()">Hlavní menu</td></tr>
+      <tr><td style="padding: 15px; border-top: 1px solid #555; cursor: pointer; font-size: 18px;" onclick="pokracovat()">Pokračovat</td></tr>
+    </tbody>
+  </table>
+
+
+
+</div>
+
+
+<div id="upgradeMenu">
+  <h2>Nové zbraně k odemknutí</h2>
+  <div id="weaponOptions"></div>
+  <button onclick="closeUpgradeMenu(), pokracovat()">Pokračovat</button>
+
+  <script>
+  
+    if (typeof player !== 'undefined' && player.level < 3) {
+      document.getElementById("continueButton").style.display = "none";
+    } else {
+      document.getElementById("continueButton").style.display = "inline-block";
+    }
+  </script>
+</div>
+
+<div id="ui">
+  <div id="healthBar"><div id="healthFill"></div></div>
+  <div id="xpBarContainer"><div id="xpBar"></div></div>
+  <div>Ammo: <span id="ammoText">0/0</span></div>
+  <div>Skóre: <span id="scoreText">0</span></div>
+  <div>Úroveň: <span id="levelText">1</span></div>
+  <div>Odemčené zbraně: <span id="weaponList">Žádné</span></div>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let gameRunning = false;
+let pausedForUpgrade = false;
+
+let score = 0;
+let xp = 0;
+let xpToNextLevel = 100;
+let level = 1;
+
+const player = {
+  x: 0,
+  y: 0,
+  radius: 20,
+  angle: 0,
+  speed: 3,
+  health: 10,
+  maxHealth: 10,
+  regenRate: 0,
+  ammo: 20,
+  maxAmmo: 20,
+  reloading: false,
+  unlockedWeapons: [],
+  level: 1,
+};
+
+let keys = { w: false, a: false, s: false, d: false };
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+window.addEventListener("keydown", e => {
+  if(!pausedForUpgrade) {
+    if(e.key.toLowerCase() === "w") keys.w = true;
+    if(e.key.toLowerCase() === "a") keys.a = true;
+    if(e.key.toLowerCase() === "s") keys.s = true;
+    if(e.key.toLowerCase() === "d") keys.d = true;
+  }
+});
+window.addEventListener("keyup", e => {
+  if(!pausedForUpgrade) {
+    if(e.key.toLowerCase() === "w") keys.w = false;
+    if(e.key.toLowerCase() === "a") keys.a = false;
+    if(e.key.toLowerCase() === "s") keys.s = false;
+    if(e.key.toLowerCase() === "d") keys.d = false;
+  }
+});
+canvas.addEventListener("mousemove", e => {
+  const rect = canvas.getBoundingClientRect();
+  mouseX = e.clientX - rect.left;
+  mouseY = e.clientY - rect.top;
+});
+canvas.addEventListener("mousedown", shoot);
+
+const bullets = [];
+const enemyBullets = [];
+const enemies = [];
+const lootBoxes = [];
+const obstacles = [];
+
+const specialWeapons = {
+  lightning: { unlocked: false, level: 0, cooldownBase: 60 },
+  shurikens: { unlocked: false, level: 0 }
+};
+
+let shurikenAngle = 0;
+let lightningStrikes = [];
+
+function circleRectCollision(circle, rect) {
+  let closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.w));
+  let closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.h));
+  let dx = circle.x - closestX;
+  let dy = circle.y - closestY;
+  return (dx * dx + dy * dy) < (circle.radius * circle.radius);
+}
+
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  score = 0;
+  xp = 0;
+  level = 1;
+  player.health = player.maxHealth;
+  player.ammo = player.maxAmmo;
+  const spawn = getSafeSpawnPosition();
+player.x = spawn.x;
+player.y = spawn.y;
+
+  player.unlockedWeapons = [];
+  specialWeapons.lightning.unlocked = false;
+  specialWeapons.shurikens.unlocked = false;
+  specialWeapons.lightning.level = 0;
+  specialWeapons.shurikens.level = 0;
+  enemies.length = 0;
+  bullets.length = 0;
+  enemyBullets.length = 0;
+  lootBoxes.length = 0;
+  obstacles.length = 0;
+  generateObstacles();
+  spawnLootBandages(5); 
+  gameRunning = true;
+  pausedForUpgrade = false;
+  PauseButton = true;
+  updatePauseButton();
+
+  
+  updateUI();
+  loop();
+}
+
+function shoot() {
+  if (!gameRunning || pausedForUpgrade || player.reloading || player.ammo <= 0) return;
+  const angle = Math.atan2(mouseY - canvas.height/2, mouseX - canvas.width/2);
+  bullets.push({
+    x: player.x,
+    y: player.y,
+    dx: Math.cos(angle) * 7,
+    dy: Math.sin(angle) * 7,
+    life: 120
+  });
+  player.ammo--;
+  updateUI();
+}
+
+setInterval(() => {
+  if (!gameRunning) return;
+  if (player.ammo === 0 && !player.reloading) {
+    player.reloading = true;
+    setTimeout(() => {
+      player.ammo = player.maxAmmo;
+      player.reloading = false;
+      updateUI();
+    }, 1500);
+  }
+}, 100);
+
+let boss = null;
+let bossSpawned = false;
+
+
+function spawnEnemy(){
+  if(!gameRunning) return;
+  const enemyTypes = ['melee', 'ranged', 'tank'];
+  let type;
+
+  if(level < 3) type = enemyTypes[0];
+  else if(level < 6) type = Math.random() < 0.7 ? enemyTypes[0] : enemyTypes[1];
+  else type = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+
+  enemies.push({
+    x: player.x + (Math.random() - 0.5) * 1000,
+    y: player.y + (Math.random() - 0.5) * 1000,
+    radius: type === 'tank' ? 35 : 20,
+    speed: type === 'tank' ? 0.8 : (type === 'ranged' ? 1.2 : 1.5),
+    health: type === 'tank' ? 8 : (type === 'ranged' ? 2 : 3), 
+    maxHealth: type === 'tank' ? 8 : (type === 'ranged' ? 2 : 3),
+    type: type,
+    shootCooldown: 0
+  });
+}
+
+function generateObstacles(){
+  for(let i=0; i<250; i++){
+    obstacles.push({
+      x: Math.floor(((Math.random()-0.5)*5000)/40)*40,
+      y: Math.floor(((Math.random()-0.5)*5000)/40)*40,
+      w: 40,
+      h: 40
+    });
+  }
+}
+
+
+function spawnLootBandages(count){
+  for(let i=0; i<count; i++){
+    lootBoxes.push({
+      x: player.x + (Math.random() - 0.5) * 4000,
+      y: player.y + (Math.random() - 0.5) * 4000,
+      size: 15,
+      type: "bandage",
+      value: 3 
+    });
+  }
+}
+
+setInterval(spawnEnemy, 2000);
+
+function resolvePlayerCollision(){
+  obstacles.forEach(obs => {
+    if(circleRectCollision(player, obs)){
+      let closestX = Math.max(obs.x, Math.min(player.x, obs.x + obs.w));
+      let closestY = Math.max(obs.y, Math.min(player.y, obs.y + obs.h));
+      let distX = player.x - closestX;
+      let distY = player.y - closestY;
+      let dist = Math.sqrt(distX*distX + distY*distY);
+      if(dist === 0) return;
+
+      let overlap = player.radius - dist;
+      let overlapX = (distX / dist) * overlap;
+      let overlapY = (distY / dist) * overlap;
+
+      player.x += overlapX;
+      player.y += overlapY;
+    }
+  });
+}
+
+function update(){
+  checkLootCollection();
+
+  if(!gameRunning || pausedForUpgrade) return;
+
+  if(player.health <= 0){
+    gameRunning = false;
+    document.getElementById("menu").style.display = "flex";
+    document.getElementById("scoreDisplay").innerText = `Skóre: ${score}`;
+    PauseButton = false;
+    updatePauseButton();
+    return;
+  }
+
+  if(player.health < player.maxHealth){
+    player.health += player.regenRate;
+    if(player.health > player.maxHealth) player.health = player.maxHealth;
+  }
+
+  let newX = player.x;
+  let newY = player.y;
+  if(keys.w) newY -= player.speed;
+  if(keys.s) newY += player.speed;
+  if(keys.a) newX -= player.speed;
+  if(keys.d) newX += player.speed;
+
+  const testX = {x: newX, y: player.y, radius: player.radius};
+  if(!obstacles.some(obs => circleRectCollision(testX, obs))){
+    player.x = newX;
+  }
+  const testY = {x: player.x, y: newY, radius: player.radius};
+  if(!obstacles.some(obs => circleRectCollision(testY, obs))){
+    player.y = newY;
+  }
+
+  resolvePlayerCollision();
+
+  player.angle = Math.atan2(mouseY - canvas.height/2, mouseX - canvas.width/2);
+
+
+  for(let i=bullets.length-1; i>=0; i--){
+    const b = bullets[i];
+    b.x += b.dx;
+    b.y += b.dy;
+    b.life--;
+    if(b.life <= 0) {
+      bullets.splice(i,1);
+      continue;
+    }
+    
+    for(let j=enemies.length-1; j>=0; j--){
+      let e = enemies[j];
+      let dist = Math.hypot(b.x - e.x, b.y - e.y);
+      if(dist < e.radius + 5){
+        e.health -= 2;
+        bullets.splice(i,1);
+        if(e.health <= 0){
+          spawnXPDrop(e.x, e.y);
+          enemies.splice(j,1);
+          score++;
+          updateScore();
+          if (boss && Math.hypot(b.x - boss.x, b.y - boss.y) < boss.radius + 5) {
+  boss.health -= 2;
+  bullets.splice(i, 1);
+  if (boss.health <= 0) {
+    score += 10;
+    boss = null;
+    updateScore();
+    spawnXPDrop(player.x, player.y); 
+  }
+}
+
+        }
+        break;
+      }
+    }
+  }
+
+ 
+  for(let i=enemyBullets.length-1; i>=0; i--){
+    if (boss) {
+  const dx = player.x - boss.x;
+  const dy = player.y - boss.y;
+  const dist = Math.hypot(dx, dy);
+
+ 
+  if (dist > 1) {
+    boss.x += (dx / dist) * boss.speed;
+    boss.y += (dy / dist) * boss.speed;
+  }
+
+  if (dist < boss.radius + player.radius) {
+    player.health -= 0.2;
+  }
+
+ 
+  boss.shootCooldown--;
+  if (boss.shootCooldown <= 0 && dist < 600) {
+    const angle = Math.atan2(dy, dx);
+    enemyBullets.push({
+      x: boss.x,
+      y: boss.y,
+      dx: Math.cos(angle) * 4,
+      dy: Math.sin(angle) * 4,
+      life: 200
+    });
+    boss.shootCooldown = 100;
+  }
+}
+
+    const b = enemyBullets[i];
+    b.x += b.dx;
+    b.y += b.dy;
+    b.life--;
+    if(b.life <= 0) {
+      enemyBullets.splice(i,1);
+      continue;
+    }
+    if(Math.hypot(b.x - player.x, b.y - player.y) < player.radius){
+      player.health -= 1;
+      enemyBullets.splice(i,1);
+    }
+  }
+
+
+  for(let i=enemies.length-1; i>=0; i--){
+    const enemy = enemies[i];
+    const dx = player.x - enemy.x;
+    const dy = player.y - enemy.y;
+    const dist = Math.hypot(dx, dy);
+
+    if(enemy.type === 'melee' || enemy.type === 'tank'){
+      if(dist > 1){
+        enemy.x += (dx / dist) * enemy.speed;
+        enemy.y += (dy / dist) * enemy.speed;
+      }
+      if(dist < enemy.radius + player.radius){
+        player.health -= enemy.type === 'tank' ? 0.1 : 0.2;
+      }
+    } else if(enemy.type === 'ranged'){
+      enemy.shootCooldown--;
+      if(enemy.shootCooldown <= 0 && dist < 500){
+        const angle = Math.atan2(dy, dx);
+        enemyBullets.push({
+          x: enemy.x,
+          y: enemy.y,
+          dx: Math.cos(angle)*5,
+          dy: Math.sin(angle)*5,
+          life: 150
+        });
+        enemy.shootCooldown = 120;
+   
+      }
+    }
+  }
+
+
+  for(let i=lootBoxes.length-1; i>=0; i--){
+    const loot = lootBoxes[i];
+    if(Math.hypot(loot.x - player.x, loot.y - player.y) < player.radius + loot.size){
+      if(loot.type === 'xp'){
+        xp += loot.value;
+        lootBoxes.splice(i,1);
+        updateXPBar();
+        if(xp >= xpToNextLevel){
+          levelUp();
+        }
+      }
+      else if(loot.type === 'bandage'){
+        player.health += loot.value;
+        if(player.health > player.maxHealth) player.health = player.maxHealth;
+        lootBoxes.splice(i,1);
+        updateUI();
+      }
+    }
+  }
+
+  if(specialWeapons.lightning.unlocked){
+    if(frameCount % specialWeapons.lightning.cooldownBase === 0){
+      lightningStrike();
+    }
+  }
+
+ 
+  shurikenAngle += 0.03;
+}
+
+function spawnXPDrop(x, y){
+  lootBoxes.push({
+    x, y,
+    size: 10,
+    type: "xp",
+    value: 10
+  });
+}
+
+function lightningStrike(){
+  for(let i=0; i < specialWeapons.lightning.level; i++){
+    const strikeX = player.x + (Math.random()-0.5)*800;
+    const strikeY = player.y + (Math.random()-0.5)*800;
+    lightningStrikes.push({
+      x: strikeX,
+      y: strikeY,
+      timer: 60
+    });
+  
+    for(let j=enemies.length-1; j>=0; j--){
+      let e = enemies[j];
+      if(Math.hypot(e.x - strikeX, e.y - strikeY) < 60){
+        e.health -= 1.5;
+        if(e.health <= 0){
+          spawnXPDrop(e.x, e.y);
+          enemies.splice(j, 1);
+          score++;
+          updateScore();
+        }
+      }
+    }
+   
+    if(Math.hypot(player.x - strikeX, player.y - strikeY) < 40){
+      player.health -= 1;
+    }
+  }
+}
+
+function drawGrid(camX, camY){
+  const gridSize = 40;
+  ctx.strokeStyle = "#444";
+  ctx.lineWidth = 1;
+
+  const startX = Math.floor(camX / gridSize) * gridSize;
+  const startY = Math.floor(camY / gridSize) * gridSize;
+
+  const cols = Math.ceil(canvas.width / gridSize) + 2;
+  const rows = Math.ceil(canvas.height / gridSize) + 2;
+
+  for(let i=0; i<cols; i++){
+    const x = startX + i*gridSize - camX;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+  for(let j=0; j<rows; j++){
+    const y = startY + j*gridSize - camY;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+}
+
+function drawLightningStrikes(camX, camY){
+  for(let i=lightningStrikes.length-1; i>=0; i--){
+    const strike = lightningStrikes[i];
+    const x = strike.x - camX;
+    const y = strike.y - camY;
+    ctx.strokeStyle = "yellow";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 20);
+    ctx.lineTo(x, y + 20);
+    ctx.moveTo(x - 20, y);
+    ctx.lineTo(x + 20, y);
+    ctx.stroke();
+
+    strike.timer--;
+    if(strike.timer <= 0){
+      lightningStrikes.splice(i,1);
+    }
+  }
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const camX = player.x - canvas.width/2;
+  const camY = player.y - canvas.height/2;
+
+  drawGrid(camX, camY);
+
+  
+  ctx.fillStyle = "#555";
+  obstacles.forEach(obs => {
+    ctx.fillRect(obs.x - camX, obs.y - camY, obs.w, obs.h);
+  });
+
+
+  lootBoxes.forEach(loot => {
+    ctx.fillStyle = loot.type === "xp" ? "cyan" : "lime";
+    ctx.beginPath();
+    ctx.arc(loot.x - camX, loot.y - camY, loot.size, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+ 
+  ctx.fillStyle = "yellow";
+  bullets.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x - camX, b.y - camY, 5, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.fillStyle = "red";
+  enemyBullets.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x - camX, b.y - camY, 5, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  enemies.forEach(e => {
+    ctx.fillStyle = e.type === 'melee' ? 'crimson' : (e.type === 'ranged' ? 'purple' : 'darkred');
+    ctx.beginPath();
+    ctx.arc(e.x - camX, e.y - camY, e.radius, 0, Math.PI*2);
+    ctx.fill();
+
+ 
+    ctx.fillStyle = "black";
+    ctx.fillRect(e.x - camX - e.radius, e.y - camY - e.radius - 10, e.radius*2, 6);
+    ctx.fillStyle = "lime";
+    ctx.fillRect(e.x - camX - e.radius, e.y - camY - e.radius - 10, e.radius*2 * (e.health / e.maxHealth), 6);
+  });
+
+
+  drawLightningStrikes(camX, camY);
+
+
+const shurikenBaseDamage = -10; 
+
+if (specialWeapons.shurikens.unlocked) {
+  ctx.fillStyle = "#b7b7b7";
+  let count = 3 + specialWeapons.shurikens.level;
+  const shurikenDamage = 0.05;
+  
+  for (let i = 0; i < count; i++) {
+    const angle = shurikenAngle + i * 2 * Math.PI / count;
+    const sx = player.x + Math.cos(angle) * 50;
+    const sy = player.y + Math.sin(angle) * 50;
+
+  
+    ctx.beginPath();
+    ctx.arc(sx - camX, sy - camY, 10, 0, Math.PI * 2);
+    ctx.fill();
+    
+
+    enemies.forEach(enemy => {
+      if (Math.hypot(sx - enemy.x, sy - enemy.y) < 10 + enemy.radius) {
+        enemy.health -= shurikenDamage;
+
+        if (enemy.health <= 0) {
+          spawnXPDrop(enemy.x, enemy.y);
+          enemies.splice(enemies.indexOf(enemy), 1);
+          score++;
+          updateScore();
+        }
+      }
+    });
+  }
+}
+
+
+  ctx.save();
+  ctx.translate(canvas.width/2, canvas.height/2);
+  ctx.rotate(player.angle);
+  ctx.fillStyle = "orange";
+  ctx.beginPath();
+  ctx.arc(0, 0, player.radius, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, -6, 30, 12);
+  ctx.restore();
+
+  checkLootCollection();
+
+}
+
+function updateUI(){
+  const healthFill = document.getElementById("healthFill");
+  healthFill.style.width = (player.health/player.maxHealth)*100 + "%";
+
+  document.getElementById("ammoText").innerText = `${player.ammo}/${player.maxAmmo}`;
+  document.getElementById("scoreText").innerText = score;
+  document.getElementById("levelText").innerText = level;
+  if(player.unlockedWeapons.length === 0) {
+    document.getElementById("weaponList").innerText = "Žádné";
+  } else {
+    document.getElementById("weaponList").innerText = player.unlockedWeapons.join(", ");
+  }
+  updateXPBar();
+}
+
+function updateScore(){
+  document.getElementById("scoreText").innerText = score;
+}
+
+function updateXPBar(){
+  const percent = Math.min(100, (xp / xpToNextLevel)*100);
+  document.getElementById("xpBar").style.width = percent + "%";
+}
+
+function levelUp(){
+  pausedForUpgrade = false;
+  level++;
+  xp = 0;
+  xpToNextLevel = Math.floor(xpToNextLevel * 1.3);
+  player.maxHealth += 2;
+  player.health = player.maxHealth;
+  player.regenRate += 0.001;
+  player.ammo = player.maxAmmo += 2;
+  updateUI();
+if (level === 5 && !bossSpawned) {
+  spawnBoss();
+  bossSpawned = true;
+}
+  showUpgradeMenu();
+}
+
+function showUpgradeMenu(){
+  const menu = document.getElementById("upgradeMenu");
+  const container = document.getElementById("weaponOptions");
+  container.innerHTML = "";
+  pausedForUpgrade = true;
+
+  const allWeapons = [
+    {name:"Blesk", key:"lightning", desc:"Úder blesku na náhodná místa, ubírá zdraví nepřátel."},
+    {name:"Shurikeny", key:"shurikens", desc:"Otáčející se hvězdice, ubírají nepřátelům zdraví."}
+  ];
+
+  allWeapons.forEach(w => {
+    if(!player.unlockedWeapons.includes(w.name)){
+      const div = document.createElement("div");
+      div.className = "weaponOption";
+      div.innerHTML = `<strong>${w.name}</strong><br>${w.desc}`;
+      div.onclick = () => {
+        unlockWeapon(w.key, w.name);
+        closeUpgradeMenu();
+        pokracovat();
+      };
+      container.appendChild(div);
+    }
+  });
+
+  if(container.children.length === 0){
+    const div = document.createElement("div");
+    div.innerText = "Žádné nové zbraně k odemčení.";
+    container.appendChild(div);
+  }
+
+  menu.style.display = "block";
+}
+
+function unlockWeapon(key, name){
+  if(!player.unlockedWeapons.includes(name)){
+    player.unlockedWeapons.push(name);
+  }
+  if(key === "lightning"){
+    specialWeapons.lightning.unlocked = true;
+    specialWeapons.lightning.level = 1;
+  } else if(key === "shurikens"){
+    specialWeapons.shurikens.unlocked = true;
+    specialWeapons.shurikens.level = 1;
+  }
+  pausedForUpgrade = false;
+  updateUI();
+}
+
+function closeUpgradeMenu(){
+  document.getElementById("upgradeMenu").style.display = "none";
+  pausedForUpgrade = false;
+}
+
+let frameCount = 0;
+
+function loop(){
+  frameCount++;
+  update();
+  draw();
+  updateUI();
+  if(gameRunning && !pausedForUpgrade){
+    requestAnimationFrame(loop);
+  }
+}
+
+function stopHra() {
+  gameRunning = false;
+  pausedForUpgrade = true;
+  document.getElementById("pauseMenu").style.display = "flex";
+   const menu = document.getElementById("menuTable");
+  if (menu) {
+    menu.style.display = "table"; 
+   
+
+
+  }
+}
+
+function resumeGame() {
+  document.getElementById("pauseMenu").style.display = "none";
+  pausedForUpgrade = false;
+  gameRunning = true;
+  loop(); 
+}
+
+function goHome() {
+  document.getElementById("pauseMenu").style.display = "none";
+  document.getElementById("menu").style.display = "flex";
+}
+
+function restartGame() {
+  document.getElementById("pauseMenu").style.display = "none";
+  startGame();
+}
+
+function pokracovat() {
+  document.getElementById("pauseMenu").style.display = "none";
+  gameRunning = true;
+  pausedForUpgrade = false;
+  loop(); 
+}
+
+function novaHra() {
+  document.getElementById("pauseMenu").style.display = "none";
+  startGame(); 
+}
+
+function dum() {
+  document.getElementById("pauseMenu").style.display = "none";
+  document.getElementById("menu").style.display = "flex";
+  gameRunning = false;
+  pausedForUpgrade = false;
+  updatePauseButton();
+
+
+}
+
+function updatePauseButton() {
+  const pauseBtn = document.getElementById("pauseButton");
+  const mainMenu = document.getElementById("menu");
+  const pauseMenu = document.getElementById("pauseMenu");
+
+  const menuVisible = mainMenu.style.display !== "none";
+  const pauseVisible = pauseMenu.style.display !== "none";
+
+  if (gameRunning && !menuVisible && !pauseVisible) {
+    pauseBtn.style.display = "block";
+  } else {
+    pauseBtn.style.display = "none";
+  }
+}
+
+function getSafeSpawnPosition() {
+  let x, y;
+  let safe = false;
+
+  while (!safe) {
+    x = Math.floor((Math.random() - 0.5) * 1000);
+    y = Math.floor((Math.random() - 0.5) * 1000);
+
+    const testCircle = { x: x, y: y, radius: player.radius };
+    safe = !obstacles.some(obs => circleRectCollision(testCircle, obs));
+  }
+
+  return { x, y };
+}
+
+
+function spawnLootAmmoUpgrade(x, y) {
+  lootBoxes.push({
+    x: x,
+    y: y,
+    size: 18,
+    type: "ammoUpgrade",
+    value: 1
+  });
+}
+
+
+function checkLootCollection() {
+  for (let i = lootBoxes.length - 1; i >= 0; i--) {
+    const loot = lootBoxes[i];
+    const dist = Math.hypot(player.x - loot.x, player.y - loot.y);
+    if (dist < player.radius + loot.size) {
+      if (loot.type === "ammoUpgrade") {
+        player.maxAmmo += loot.value;
+        player.ammo = player.maxAmmo;
+        lootBoxes.splice(i, 1);
+        updateUI();
+      }
+      
+    }
+  }
+}
+
+function drawAmmoUpgrade() {
+  lootBoxes.forEach(loot => {
+    if (loot.type === "ammoUpgrade") {
+      ctx.fillStyle = "blue";
+      ctx.beginPath();
+      ctx.arc(loot.x - player.x + canvas.width / 2, loot.y - player.y + canvas.height / 2, loot.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "white";
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("+1", loot.x - player.x + canvas.width / 2, loot.y - player.y + canvas.height / 2);
+    }
+  });
+}
+
+spawnLootAmmoUpgrade(player.x + 200, player.y + 200);
+
+function drawAmmoUpgrade() {
+  lootBoxes.forEach(loot => {
+    if (loot.type === "ammoUpgrade") {
+      ctx.fillStyle = "blue";
+      ctx.beginPath();
+      ctx.arc(loot.x - player.x + canvas.width / 2, loot.y - player.y + canvas.height / 2, loot.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "white";
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("+1", loot.x - player.x + canvas.width / 2, loot.y - player.y + canvas.height / 2);
+    }
+  });
+}
+
+function showHowToPlay() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("HowToPlay").style.display = "block";
+
+}
+
+function backToMenu() {
+  document.getElementById("HowToPlay").style.display = "none";
+  document.getElementById("menu").style.display = "flex";
+
+}
+
+function showVersionPage() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("VersionPage").style.display = "flex";
+  
+}
+
+function backToMenuFromVersion() {
+  document.getElementById("VersionPage").style.display = "none";
+  document.getElementById("menu").style.display = "flex";
+}
+
+function spawnBoss() {
+  boss = {
+    x: player.x + 600,
+    y: player.y + 600,
+    radius: 50,
+    speed: 0.5,
+    health: 100,
+    maxHealth: 100,
+    shootCooldown: 0
+  };
+}
+
+if (boss) {
+  const bx = boss.x - player.x + canvas.width / 2;
+  const by = boss.y - player.y + canvas.height / 2;
+
+  ctx.fillStyle = "darkblue";
+  ctx.beginPath();
+  ctx.arc(bx, by, boss.radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "black";
+  ctx.fillRect(bx - 50, by - boss.radius - 20, 100, 10);
+  ctx.fillStyle = "red";
+  ctx.fillRect(bx - 50, by - boss.radius - 20, 100 * (boss.health / boss.maxHealth), 10);
+}
+
+</script>
+
+
+
+
+</body>
+</html>
